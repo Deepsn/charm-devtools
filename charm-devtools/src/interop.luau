@@ -61,8 +61,34 @@ local function invokeNested(fn, ...)
 	error(err, 0)
 end
 
+local shouldTraceErrors: () -> boolean = function()
+	return false
+end
+
+local function setErrorTracing(predicate: () -> boolean)
+	shouldTraceErrors = predicate
+end
+
+local function resumeTraced(thread: thread, ok: boolean, ...)
+	if not ok then
+		local err = (...)
+		return false, if type(err) == "string" then debug.traceback(thread, err) else err
+	elseif coroutine.status(thread) == "dead" then
+		return true, ...
+	end
+	return resumeTraced(thread, coroutine.resume(thread, coroutine.yield(...)))
+end
+
+local function tracedPcall(fn, ...)
+	if not shouldTraceErrors() then
+		return pcall(fn, ...)
+	end
+	local thread = coroutine.create(fn)
+	return resumeTraced(thread, coroutine.resume(thread, ...))
+end
+
 local function protect(fn, onFinally)
-	local results = table.pack(pcall(fn))
+	local results = table.pack(tracedPcall(fn))
 	onFinally()
 	if not results[1] then
 		error(results[2], 0)
@@ -104,7 +130,7 @@ end
 local function createUntracked(untracked, suspendTracking, resumeTracking)
 	local function call(callback, ...)
 		local previous = suspendTracking()
-		local results = table.pack(pcall(callback, ...))
+		local results = table.pack(tracedPcall(callback, ...))
 		resumeTracking(previous)
 		if not results[1] then
 			error(results[2], 0)
@@ -123,6 +149,7 @@ return {
 	invoke = invoke,
 	invokeNested = invokeNested,
 	protect = protect,
+	setErrorTracing = setErrorTracing,
 	forward = forward,
 	isSignal = isSignal,
 	wrapAtom = wrapAtom,

@@ -17,7 +17,16 @@ import {
 	track,
 	withoutDependencyTracking,
 } from "graph";
-import { createUntracked, forward, invoke, invokeNested, isSignal, wrapAtom, wrapComputed } from "interop";
+import {
+	createUntracked,
+	forward,
+	invoke,
+	invokeNested,
+	isSignal,
+	setErrorTracing,
+	wrapAtom,
+	wrapComputed,
+} from "interop";
 import { logger } from "logger";
 import type { SourceLocation } from "protocol";
 
@@ -82,6 +91,8 @@ const atomNodes = setmetatable(new Map<AnyAtom, GraphNode>(), { __mode: "k" });
 const atomPeeks = setmetatable(new Map<AnyAtom, () => unknown>(), { __mode: "k" });
 
 let installed = false;
+
+setErrorTracing(() => Charm.flags.strict);
 
 function notify<K extends Exclude<keyof CharmHooks, "atomWrite">>(
 	name: K,
