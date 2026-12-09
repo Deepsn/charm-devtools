@@ -17,9 +17,9 @@
     },
     "charm-devtools": {
       "name": "@rbxts/charm-devtools",
-      "version": "1.0.0",
+      "version": "0.1.0",
       "dependencies": {
-        "@rbxts/services": "^1.6.0",
+        "@rbxts/services": "latest",
         "@rbxts/t": "^3.2.1",
       },
       "devDependencies": {
@@ -31,7 +31,7 @@
     },
     "plugin": {
       "name": "charm-devtools-plugin",
-      "version": "1.0.0",
+      "version": "0.1.0",
       "dependencies": {
         "@rbxts/charm": "catalog:",
         "@rbxts/charm-devtools": "workspace:*",
@@ -51,7 +51,7 @@
     },
   },
   "catalog": {
-    "@rbxts/charm": "^0.11.0",
+    "@rbxts/charm": "^0.12.0-alpha.0",
   },
   "packages": {
     "@biomejs/biome": ["@biomejs/biome@2.6.8", "", { "optionalDependencies": { "@biomejs/cli-android-arm64": "2.6.8", "@biomejs/cli-android-x64": "2.6.8", "@biomejs/cli-darwin-arm64": "2.6.8", "@biomejs/cli-darwin-x64": "2.6.8", "@biomejs/cli-linux-arm64": "2.6.8", "@biomejs/cli-linux-arm64-musl": "2.6.8", "@biomejs/cli-linux-x64": "2.6.8", "@biomejs/cli-linux-x64-musl": "2.6.8", "@biomejs/cli-win32-arm64": "2.6.8", "@biomejs/cli-win32-x64": "2.6.8" }, "bin": { "biome": "bin/biome" } }, "sha512-kqZUFvX6/aYQOmzfRN5ANcfNS9wLH4aHLWWP/dQKyhRZVoA6rdWszA7DGugFcxPbMiznUyVYyukVl+ExZN4PQA=="],
@@ -76,7 +76,7 @@
 
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.6.8", "", { "os": "win32", "cpu": "x64" }, "sha512-cD6HvGczZUiAYsY8s2TxxXj2AHFzEdMomvVJfEjzOjBM45nGqIDfBpbtvwGQzDCN8X2yKKk9u1jnDZisT2nxIg=="],
 
-    "@rbxts/charm": ["@rbxts/charm@0.11.0", "", {}, "sha512-dqEJ48C4N/7GkAA6veMJyENKxNvme0GYiBV9T5+xPo4gGHJ+Qf8nt0ErTRB3dtMWpnxiPgVD0Xfyi0qEOPiryw=="],
+    "@rbxts/charm": ["@rbxts/charm@0.12.0-alpha.0", "", {}, "sha512-s4SQ23xUeff1sIEolZbuYMi7yJEcwYPeJeNfNU31ux74h14dpJ3vL72ofw74ldes4ESIKa1wIK0KVDLhr7YBZQ=="],
 
     "@rbxts/charm-devtools": ["@rbxts/charm-devtools@workspace:charm-devtools"],
 
@@ -227,6 +227,8 @@
     "yargs": ["yargs@17.7.2", "", { "dependencies": { "cliui": "8.0.1", "escalade": "3.2.0", "get-caller-file": "2.0.5", "require-directory": "2.1.1", "string-width": "4.2.3", "y18n": "5.0.8", "yargs-parser": "21.1.1" } }, "sha512-7dSzzRQ++CKnNI/krKnYRV7JKKPUXMEh61soaHKg9mrWEhzFWhFnxPxGl+69cD1Ou63C13NUPCnmIcrvqCuM6w=="],
 
     "yargs-parser": ["yargs-parser@21.1.1", "", {}, "sha512-tVpsJW7DdjecAiFpbIB1e3qxIQsE6NoPc5/eTdrbbIC4h0LVsWhnoa3g+m2HclBIujHzsxZ4VJVA+GUuc2/LBw=="],
+
+    "@rbxts/vide-charm/@rbxts/charm": ["@rbxts/charm@0.11.0", "", {}, "sha512-dqEJ48C4N/7GkAA6veMJyENKxNvme0GYiBV9T5+xPo4gGHJ+Qf8nt0ErTRB3dtMWpnxiPgVD0Xfyi0qEOPiryw=="],
 
     "chalk/supports-color": ["supports-color@7.2.0", "", { "dependencies": { "has-flag": "4.0.0" } }, "sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw=="],
 

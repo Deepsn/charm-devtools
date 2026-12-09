@@ -18,6 +18,9 @@
 		"rootDir": "src",
 		"outDir": "out",
 		"baseUrl": "src",
+		"paths": {
+			"@rbxts/charm": ["../node_modules/@rbxts/charm"]
+		},
 		"tsBuildInfoFile": "out/tsconfig.tsbuildinfo"
 	}
 }

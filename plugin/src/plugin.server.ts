@@ -1,6 +1,6 @@
 /// <reference types="@rbxts/types/plugin" />
 
-import { listen, trigger } from "@rbxts/charm";
+import { listen } from "@rbxts/charm";
 import { createBridge } from "@rbxts/charm-devtools";
 import { mount } from "@rbxts/vide";
 import { App } from "app";
@@ -51,7 +51,6 @@ const disposeEnabled = listen(enabled, (isEnabled) => {
 
 plugin.Unloading.Connect(() => {
 	enabled(false);
-	trigger(enabled);
 
 	bridge?.dispose();
 	disposeEnabled();

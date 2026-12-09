@@ -8,7 +8,7 @@
 			"test"
 		],
 		"catalog": {
-			"@rbxts/charm": "^0.11.0"
+			"@rbxts/charm": "^0.12.0-alpha.0"
 		}
 	},
 	"scripts": {

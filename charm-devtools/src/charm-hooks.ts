@@ -147,13 +147,17 @@ function hookedComputed(getter: (previousValue?: unknown) => unknown) {
 	return computedOper;
 }
 
+const DISPOSED_STATUS = 3;
+// the bundled typings still describe the old alien-signals node shape.
+type SubscriberNode = { status: number };
+
 function onEffectStopped(callback: () => void) {
-	const sub = original.getActiveSub();
+	const sub = original.getActiveSub() as unknown as SubscriberNode | undefined;
 	if (!sub) return;
 
 	original.onCleanup(() => {
-		if (sub.flags === Charm.ReactiveFlags.None) callback();
-	}, true);
+		if (sub.status === DISPOSED_STATUS) callback();
+	});
 }
 
 function nodeDisposer(node: GraphNode, onDisposed?: () => void) {

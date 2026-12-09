@@ -17,7 +17,7 @@ The repository contains:
 ## Requirements
 
 - A [roblox-ts](https://roblox-ts.com) project
-- `@rbxts/charm` `^0.11.0`
+- `@rbxts/charm` `^0.12.0-alpha.0`
 - Roblox Studio
 
 ## Installation
