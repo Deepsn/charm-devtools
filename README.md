@@ -111,7 +111,7 @@ export const store = hookAtoms({
 ### Prerequisites
 
 - [Bun](https://bun.sh) `1.3+`
-- [Rokit](https://github.com/rojo-rbx/rokit) (installs [Rojo](https://rojo.space) `7.7.1` from [`rokit.toml`](./rokit.toml))
+- [Rokit](https://github.com/rojo-rbx/rokit) (installs [Rojo](https://rojo.space) and [Lune](https://lune-org.github.io/docs) from [`rokit.toml`](./rokit.toml))
 - The [Rojo Studio plugin](https://rojo.space/docs/v7/getting-started/installation/#installing-the-plugin) (optional)
 
 ### Getting started
@@ -136,10 +136,21 @@ bun install
 | `bun run package` | Builds the library and packs it into `charm-devtools/rbxts-charm-devtools.tgz`. |
 | `bun run serve` | Serves the plugin project with Rojo. |
 | `bun run serve:test` | Serves the test place with Rojo. |
-| `bun run test:charm` | Downloads Charm's own test suite for the installed `@rbxts/charm` version and builds `test/charm-tests.rbxl`, which runs it with charm-devtools installed. Open the place in Studio and press **Play** to see the results in the Output. |
+| `bun run test:charm` | Runs Charm's own test suite with charm-devtools installed, in the terminal (see [Running Charm's tests](#running-charms-tests)). |
+| `bun run build:charm-tests` | Builds `test/charm-tests.rbxl` without running it. |
 
 > [!NOTE]
-> The `build:plugin` and `dev` scripts write to `$LOCALAPPDATA/Roblox/Plugins`. On Linux with [Vinegar](https://vinegarhq.org), use [`scripts/dev.sh`](./scripts/dev.sh), which points `LOCALAPPDATA` at the Vinegar prefix.
+> The `build:plugin` and `dev` scripts uses `--plugin` from Rojo, which [finds the Plugin path automatically.](https://github.com/Kampfkarren/roblox-install/blob/master/src/lib.rs#L63) You can override this behavior by setting the 'ROBLOX_STUDIO_PATH' environment variable to your Studio installation path.
+
+### Running Charm's tests
+
+`bun run test:charm` checks that charm-devtools doesn't change Charm's behavior:
+
+1. [`scripts/fetch-charm-tests.ts`](./scripts/fetch-charm-tests.ts) downloads only the test files of the installed `@rbxts/charm` version into `test/charm-tests/` (gitignored).
+2. Rojo builds `test/charm-tests.rbxl` from [`test/charm-tests.project.json`](./test/charm-tests.project.json).
+3. [Lune](https://lune-org.github.io/docs) runs the place with [`scripts/run-charm-tests.luau`](./scripts/run-charm-tests.luau), which provides a Roblox-style `require` and the few engine APIs the tests need. The command exits with code `1` if any test fails.
+
+The [`charm-tests`](./.github/workflows/charm-tests.yml) workflow runs the same command in CI. To run the suite in Studio instead, open `test/charm-tests.rbxl` and press **Play**.
 
 ### Linting and formatting
 

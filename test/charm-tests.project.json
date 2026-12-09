@@ -32,7 +32,8 @@
 		},
 		"ServerScriptService": {
 			"$className": "ServerScriptService",
-			"CharmTests": { "$path": "run-charm-tests.server.luau" }
+			"CharmTests": { "$path": "run-charm-tests.luau" },
+			"RunCharmTests": { "$path": "charm-tests.server.luau" }
 		}
 	}
 }

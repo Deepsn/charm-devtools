@@ -1,5 +1,4 @@
--- Runs Charm's own test suite with charm-devtools installed
--- Build with `bun run test:charm`, open test/charm-tests.rbxl in Studio and press Play
+-- Runs Charm's own test suite with charm-devtools installed. Errors if any test fails.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -8,7 +7,9 @@ local packages = include.node_modules["@rbxts"]
 local TS = require(include.RuntimeLib)
 
 local devtools = TS.import(script, packages["charm-devtools"].out)
-devtools.install()
+
+-- install() is a no-op outside Studio, so it is hooked directly
+devtools.hookAtomCreation()
 print(`[charm-tests] charm-devtools installed: {devtools.isCharmHooked()}`)
 
 local Charm = require(packages.charm.src)
@@ -22,3 +23,5 @@ test.describe("charm", function()
 end)
 
 test.finish()
+
+return nil
