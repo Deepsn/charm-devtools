@@ -16,7 +16,7 @@ import { seedTestState } from "utils/seed";
 setPlugin(plugin);
 
 const toolbar = plugin.CreateToolbar("Charm DevTools");
-const button = toolbar.CreateButton("Open devtools", "", ICONS.atom);
+const button = toolbar.CreateButton("Open devtools", "", ICONS.stacks);
 
 const widget = plugin.CreateDockWidgetPluginGuiAsync(
 	"charm-devtools",
