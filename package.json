@@ -18,6 +18,7 @@
 		"build:plugin": "bun run --filter charm-devtools-plugin build:rbxm",
 		"serve": "bun run --filter charm-devtools-plugin serve",
 		"serve:test": "bun run --filter charm-devtools-test serve",
+		"test:charm": "bun run --filter @rbxts/charm-devtools build && bun run --filter charm-devtools-test build && bun scripts/fetch-charm-tests.ts && bun run --filter charm-devtools-test build:charm-tests",
 		"dev": "concurrently \"bun run --filter @rbxts/charm-devtools watch\" \"bun run --filter charm-devtools-plugin watch\" \"bun run --filter charm-devtools-test watch\" \"bun run --filter charm-devtools-plugin watch:rbxm\" \"bun run --filter charm-devtools-test serve\""
 	},
 	"author": "Speed",

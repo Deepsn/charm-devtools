@@ -1,0 +1,38 @@
+{
+	"name": "charm-tests",
+	"emitLegacyScripts": false,
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"$className": "ReplicatedStorage",
+			"rbxts_include": {
+				"$path": "include",
+				"node_modules": {
+					"$className": "Folder",
+					"@rbxts": {
+						"$className": "Folder",
+						"charm": {
+							"$className": "Folder",
+							"src": { "$path": "node_modules/@rbxts/charm/src" },
+							"test": { "$path": "charm-tests/charm" }
+						},
+						"charm-devtools": {
+							"$className": "Folder",
+							"out": { "$path": "node_modules/@rbxts/charm-devtools/out" }
+						},
+						"services": { "$path": "node_modules/@rbxts/services" },
+						"t": { "$path": "node_modules/@rbxts/t" }
+					},
+					"tests": {
+						"$className": "Folder",
+						"test": { "$path": "charm-tests/test.luau" }
+					}
+				}
+			}
+		},
+		"ServerScriptService": {
+			"$className": "ServerScriptService",
+			"CharmTests": { "$path": "run-charm-tests.server.luau" }
+		}
+	}
+}

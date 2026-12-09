@@ -136,6 +136,7 @@ bun install
 | `bun run package` | Builds the library and packs it into `charm-devtools/rbxts-charm-devtools.tgz`. |
 | `bun run serve` | Serves the plugin project with Rojo. |
 | `bun run serve:test` | Serves the test place with Rojo. |
+| `bun run test:charm` | Downloads Charm's own test suite for the installed `@rbxts/charm` version and builds `test/charm-tests.rbxl`, which runs it with charm-devtools installed. Open the place in Studio and press **Play** to see the results in the Output. |
 
 > [!NOTE]
 > The `build:plugin` and `dev` scripts write to `$LOCALAPPDATA/Roblox/Plugins`. On Linux with [Vinegar](https://vinegarhq.org), use [`scripts/dev.sh`](./scripts/dev.sh), which points `LOCALAPPDATA` at the Vinegar prefix.

@@ -17,9 +17,9 @@
     },
     "charm-devtools": {
       "name": "@rbxts/charm-devtools",
-      "version": "1.0.0",
+      "version": "0.1.0",
       "dependencies": {
-        "@rbxts/services": "^1.6.0",
+        "@rbxts/services": "latest",
         "@rbxts/t": "^3.2.1",
       },
       "devDependencies": {
@@ -31,7 +31,7 @@
     },
     "plugin": {
       "name": "charm-devtools-plugin",
-      "version": "1.0.0",
+      "version": "0.1.0",
       "dependencies": {
         "@rbxts/charm": "catalog:",
         "@rbxts/charm-devtools": "workspace:*",

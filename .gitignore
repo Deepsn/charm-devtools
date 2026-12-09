@@ -3,3 +3,6 @@ out
 include
 *.tsbuildinfo
 *.tgz
+test/charm-tests
+*.rbxl
+*.rbxl.lock
