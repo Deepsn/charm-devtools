@@ -5,8 +5,8 @@
 	"scripts": {
 		"build": "rbxtsc",
 		"watch": "rbxtsc -w",
-		"build:rbxm": "rojo build default.project.json -o \"$LOCALAPPDATA/Roblox/Plugins/CharmDevTools.rbxm\"",
-		"watch:rbxm": "rojo build default.project.json -o \"$LOCALAPPDATA/Roblox/Plugins/CharmDevTools.rbxm\" --watch",
+		"build:rbxm": "rojo build default.project.json --plugin CharmDevTools.rbxm",
+		"watch:rbxm": "rojo build default.project.json --plugin CharmDevTools.rbxm --watch",
 		"serve": "rojo serve default.project.json"
 	},
 	"dependencies": {
