@@ -11,13 +11,15 @@ import {
 	recordRead,
 	recordWrite,
 	removeNode,
+	resumeTracking,
 	setGraphChangedCallback,
+	suspendTracking,
 	track,
 	withoutDependencyTracking,
 } from "graph";
+import { createUntracked, forward, invoke, invokeNested, isSignal, wrapAtom, wrapComputed } from "interop";
 import { logger } from "logger";
 import type { SourceLocation } from "protocol";
-import { wrapAtom } from "wrap-atom";
 
 // biome-ignore lint/suspicious/noExplicitAny: accepts any atom
 export type AnyAtom = Atom<any>;
@@ -77,6 +79,7 @@ export const original = {
 const hooks: CharmHooks[] = [];
 const atomInfos = setmetatable(new Map<AnyAtom, AtomInfo>(), { __mode: "k" });
 const atomNodes = setmetatable(new Map<AnyAtom, GraphNode>(), { __mode: "k" });
+const atomPeeks = setmetatable(new Map<AnyAtom, () => unknown>(), { __mode: "k" });
 
 let installed = false;
 
@@ -102,32 +105,37 @@ function hookedAtom(initialValue: unknown, equals?: Equals<unknown>) {
 	const inner = original.atom(initialValue, equals);
 	const info: AtomInfo = { ...createInfo(), initialValue };
 	const node = createNode("atom", info);
+	let current = initialValue;
 
 	const read = () => {
 		recordRead(node);
-		return inner();
+		current = inner();
+		return current;
 	};
 
 	const write = (update: Update<unknown>) => {
 		recordWrite(node);
-		const previous = original.untracked(inner);
+		const previous = current;
 		const middlewares = hooks.mapFiltered((hook) => hook.atomWrite);
 
-		const run = (index: number, current: Update<unknown>): unknown => {
+		const run = (index: number, pending: Update<unknown>): unknown => {
 			const middleware = middlewares[index];
-			if (!middleware) return inner(current);
-			return middleware({ atom, info, update: current, previous }, (nextUpdate) => run(index + 1, nextUpdate));
+			if (!middleware) {
+				current = inner(pending);
+				return current;
+			}
+			return middleware({ atom, info, update: pending, previous }, (nextUpdate) => run(index + 1, nextUpdate));
 		};
 		run(0, update);
 
-		const value = original.untracked(inner);
-		if (value !== previous) notify("atomChanged", atom, value, previous, info);
-		return value;
+		if (current !== previous) notify("atomChanged", atom, current, previous, info);
+		return current;
 	};
 
 	const atom = wrapAtom(read, write);
 	atomInfos.set(atom, info);
 	atomNodes.set(atom, node);
+	atomPeeks.set(atom, () => current);
 	notify("atomCreated", atom, info);
 
 	return atom;
@@ -136,12 +144,8 @@ function hookedAtom(initialValue: unknown, equals?: Equals<unknown>) {
 function hookedComputed(getter: (previousValue?: unknown) => unknown) {
 	const info = createInfo();
 	const node = createNode("computed", info);
-	const inner = original.computed((previousValue) => track(node, "both", () => getter(previousValue)));
-
-	const computedOper = () => {
-		recordRead(node);
-		return inner();
-	};
+	const inner = original.computed(forward(getter, (call) => track(node, "both", call)));
+	const computedOper = wrapComputed(inner, () => recordRead(node));
 
 	notify("computedCreated", computedOper, info);
 	return computedOper;
@@ -167,8 +171,8 @@ function nodeDisposer(node: GraphNode, onDisposed?: () => void) {
 	};
 }
 
-function untrackedCleanup(cleanup: Cleanup | undefined) {
-	return cleanup !== undefined ? () => withoutDependencyTracking(cleanup) : undefined;
+function untrackedCleanup(cleanup: unknown) {
+	return typeIs(cleanup, "function") ? () => withoutDependencyTracking(cleanup as Cleanup) : (cleanup as undefined);
 }
 
 function hookedEffect(fn: () => Cleanup | undefined) {
@@ -176,7 +180,7 @@ function hookedEffect(fn: () => Cleanup | undefined) {
 	const node = createNode("effect", info);
 	const markDisposed = nodeDisposer(node, () => notify("effectDisposed", info));
 
-	const stop = original.effect(() => {
+	const stop = invoke(original.effect, () => {
 		onEffectStopped(markDisposed);
 		return untrackedCleanup(track(node, "both", fn));
 	});
@@ -190,28 +194,19 @@ function hookedEffect(fn: () => Cleanup | undefined) {
 	return dispose;
 }
 
-function hookListener(skipFirstRun: boolean) {
+function hookListener(listen: typeof original.listen) {
 	return (getter: Getter<unknown>, callback: (value: unknown, previousValue: unknown) => void) => {
 		const node = createNode("listener", createInfo());
 		const markDisposed = nodeDisposer(node);
-		const tracked = original.computed(() => track(node, "reads", getter));
-		let current: unknown;
-		let skipNextRun = skipFirstRun;
 
-		const stop = original.effect(() => {
-			onEffectStopped(markDisposed);
+		const read = isSignal(getter)
+			? () => track(node, "reads", () => invokeNested(getter))
+			: original.computed(forward(getter, (call) => track(node, "reads", call)));
 
-			const previous = current;
-			const value = tracked();
-			current = value;
-
-			if (skipNextRun) {
-				skipNextRun = false;
-				return;
-			}
-
-			original.untracked(() => track(node, "writes", () => callback(value, previous)));
-		});
+		const stop = listen(
+			wrapComputed(read, () => onEffectStopped(markDisposed)),
+			(value, previousValue) => track(node, "writes", () => callback(value, previousValue)),
+		);
 
 		return () => {
 			stop();
@@ -241,18 +236,14 @@ function hookedObserve(
 	};
 }
 
-function hookedUntracked(fn: (...args: unknown[]) => unknown, ...args: unknown[]) {
-	return withoutDependencyTracking(() => original.untracked(fn, ...args));
-}
-
 const hooked = {
 	atom: hookedAtom,
 	computed: hookedComputed,
 	effect: hookedEffect,
-	listen: hookListener(false),
-	subscribe: hookListener(true),
+	listen: hookListener(original.listen),
+	subscribe: hookListener(original.subscribe),
 	observe: hookedObserve,
-	untracked: hookedUntracked,
+	untracked: createUntracked(original.untracked, suspendTracking, resumeTracking),
 };
 
 export function installCharmHooks() {
@@ -286,6 +277,11 @@ export function addCharmHooks(hook: CharmHooks): Cleanup {
 
 export function getAtomInfo(atom: AnyAtom) {
 	return atomInfos.get(atom);
+}
+
+export function peekAtom(atom: AnyAtom): unknown {
+	const peek = atomPeeks.get(atom);
+	return peek ? peek() : original.untracked(atom);
 }
 
 export function getHookedAtoms(): ReadonlyMap<AnyAtom, AtomInfo> {

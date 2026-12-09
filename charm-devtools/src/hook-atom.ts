@@ -8,6 +8,7 @@ import {
 	getAtomInfo,
 	installCharmHooks,
 	original,
+	peekAtom,
 	setAtomLabel,
 	withoutDependencyTracking,
 } from "charm-hooks";
@@ -100,7 +101,7 @@ export function hookAtomCreation() {
 			tracked.set(atom, entry);
 
 			task.defer(() => {
-				if (entry.mode === "auto" && !entry.dispatched) dispatch(entry, original.untracked(atom));
+				if (entry.mode === "auto" && !entry.dispatched) dispatch(entry, peekAtom(atom));
 			});
 		},
 
@@ -135,7 +136,7 @@ export function hookAtom<T extends AnyAtom>(atom: T, options?: { label?: string 
 	if (existing && existing.mode !== "idle") {
 		if (label !== undefined && label !== existing.name) {
 			existing.name = label;
-			if (existing.dispatched) dispatch(existing, original.untracked(atom));
+			if (existing.dispatched) dispatch(existing, peekAtom(atom));
 			scheduleDependents();
 		}
 		return atom;

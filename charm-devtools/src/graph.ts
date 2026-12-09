@@ -1,3 +1,4 @@
+import { protect } from "interop";
 import type { SourceLocation } from "protocol";
 
 export type GraphNodeKind = "atom" | "computed" | "effect" | "listener";
@@ -96,12 +97,11 @@ function removeStaleEdges({ node, staleDeps = new Set<GraphNode>(), staleWrites 
 function run<T>(current: Frame | undefined, fn: () => T): T {
 	const previous = frame;
 	frame = current;
-	const [success, result] = pcall(fn);
-	frame = previous;
 
-	if (current) removeStaleEdges(current);
-	if (!success) error(result, 0);
-	return result as T;
+	return protect(fn, () => {
+		frame = previous;
+		if (current) removeStaleEdges(current);
+	});
 }
 
 export function track<T>(node: GraphNode, mode: TrackMode, fn: () => T): T {
@@ -115,6 +115,18 @@ export function track<T>(node: GraphNode, mode: TrackMode, fn: () => T): T {
 
 export function withoutDependencyTracking<T>(fn: () => T): T {
 	return run(undefined, fn);
+}
+
+export type SuspendedTracking = { readonly frame: Frame | undefined };
+
+export function suspendTracking(): SuspendedTracking {
+	const suspended = { frame };
+	frame = undefined;
+	return suspended;
+}
+
+export function resumeTracking(suspended: SuspendedTracking) {
+	frame = suspended.frame;
 }
 
 export function recordRead(dep: GraphNode) {
